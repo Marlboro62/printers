@@ -28,8 +28,15 @@
 
 # Cartes Imprimantes 3D et bureau
 
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 [![Release](https://img.shields.io/github/v/release/Marlboro62/printers)](https://github.com/Marlboro62/printers/releases)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Licence](https://img.shields.io/github/license/Marlboro62/printers)](LICENSE)
+[![Home Assistant 2024.1+](https://img.shields.io/badge/Home%20Assistant-2024.1%2B-41BDF5.svg)](https://www.home-assistant.io/)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Marlboro62/printers/release.yml?branch=main&label=CI)](https://github.com/Marlboro62/printers/actions/workflows/release.yml)
+[![Activité des commits](https://img.shields.io/github/commit-activity/y/Marlboro62/printers)](https://github.com/Marlboro62/printers/commits/main)
+[![Forum HACF](https://img.shields.io/badge/forum-HACF-green.svg)](https://forum.hacf.fr/t/84944)
 
 **Deux cartes Lovelace indépendantes, dans un seul fichier**, pour suivre vos imprimantes dans Home Assistant :
 
