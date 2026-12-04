@@ -81,6 +81,7 @@ Elles ont le style des cartes MyElectricalData new ([Carte Enedis Linky New](htt
 | **OctoPrint** | intégrée à Home Assistant | prévue, non testée |
 | **PrusaLink** (MK4, Mini, XL, Core One) | intégrée à Home Assistant | prévue, non testée |
 | **Bambu Lab** | HACS, [ha-bambulab](https://github.com/greghesp/ha-bambulab) | prévue, non testée |
+| **Anycubic** (Kobra S1, S1 Max, Kobra 3…), avec l'ACE Pro | HACS, [anycubic_ha_local](https://github.com/chrisfore/anycubic_ha_local) | prévue, non testée |
 
 ### Imprimantes de bureau
 
@@ -142,7 +143,7 @@ Un clic sur un élément ouvre la fiche de l'entité dans Home Assistant.
 | `camera` | Caméra à afficher, à la place de celle de l'imprimante | caméra de l'imprimante |
 | `camera_mode` | `live` (vidéo en direct) ou `snapshot` (image par image) | `live` |
 | `camera_refresh` | Rafraîchissement en mode `snapshot` (secondes, 2 au minimum) | `5` |
-| `show_job`, `show_camera`, `show_temps`, `show_controls`, `show_stats`, `show_device` | Afficher chaque partie | `true` |
+| `show_job`, `show_camera`, `show_temps`, `show_filaments`, `show_controls`, `show_stats`, `show_device` | Afficher chaque partie (`show_filaments` : emplacements de l'ACE Pro et bobine externe, Anycubic) | `true` |
 | `temperature_unit` | Unité des températures : `auto` (celle de Home Assistant), `celsius` ou `fahrenheit` | `auto` |
 | `theme` | `v2` (bleu nuit MyElectricalData), `auto` (clair ou sombre selon Home Assistant) ou `ha` (thème Home Assistant) | `v2` |
 

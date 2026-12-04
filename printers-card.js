@@ -7,14 +7,15 @@
  * fin prévue, couches), caméra, températures, commandes (pause, reprise, annulation, arrêt
  * d'urgence confirmés) et statistiques.
  *
- * Intégrations reconnues : Moonraker (Klipper, HACS), OctoPrint, PrusaLink, Bambu Lab (HACS).
+ * Intégrations reconnues : Moonraker (Klipper, HACS), OctoPrint, PrusaLink, Bambu Lab (HACS),
+ * Anycubic local (HACS, chrisfore/anycubic_ha_local), avec les filaments de l'ACE Pro.
  * Une imprimante déclarée deux fois (Ethernet et Wi-Fi) n'apparaît qu'une fois.
  *
  *   type: custom:printers-card
  */
 
 (() => {
-const CARD_VERSION = "0.7.1";
+const CARD_VERSION = "0.8.0";
 
 /** Patch the existing tree so sensor updates do not discard WebView scroll anchors,
  * focused controls, or the live camera. No scrolling or focus restoration is needed. */
@@ -106,7 +107,7 @@ const I18N = {
     n_printers: "{n} imprimantes", n_printing: "{n} en impression", all_idle: "au repos",
     n_attention: "{n} à surveiller", all_good: "tout va bien",
     none_found: "Aucune imprimante trouvée",
-    none_hint_3d: "Ajoutez l'intégration Moonraker (Klipper, via HACS), OctoPrint, PrusaLink ou Bambu Lab, puis rechargez la page.",
+    none_hint_3d: "Ajoutez l'intégration Moonraker (Klipper, via HACS), OctoPrint, PrusaLink, Bambu Lab ou Anycubic (via HACS), puis rechargez la page.",
     none_hint_office: "Ajoutez l'intégration Internet Printing Protocol (IPP) ou Brother, puis rechargez la page.",
     colon: "{a} : {b}",
     // impression
@@ -122,6 +123,10 @@ const I18N = {
     power_on: "Allumer", power_on_title: "Allumer l'imprimante", power_off: "Éteindre", power_off_title: "Éteindre l'imprimante",
     turn_on_lc: "allumer", turn_off_lc: "éteindre", pause: "Pause", resume: "Reprendre", cancel: "Annuler", home: "Origine",
     estop: "Arrêt d'urgence", light_frame: "Lumière cadre", light_nozzle: "Lumière buse", light: "Lumière",
+    light_chamber: "Lumière caisson", light_camera: "Lumière caméra",
+    // filaments (ACE Pro)
+    filaments: "Filaments", slot: "Emplacement {n}", empty: "Vide", spool_ext: "Ext.", spool_ext_long: "Bobine externe",
+    humidity: "Humidité", drying: "Séchage", in_use: "en cours d'utilisation",
     // statistiques
     stats: "Statistiques", jobs: "Impressions", total_time: "Temps total", longest: "Plus longue",
     // appareil
@@ -144,7 +149,7 @@ const I18N = {
     ed_camera: "Caméra (vide = celle de l'imprimante)", ed_camera_mode: "Affichage de la caméra",
     ed_camera_refresh: "Rafraîchissement en mode image par image", ed_show_job: "Impression en cours", ed_show_camera: "Caméra",
     ed_temperature_unit: "Unité de température", ed_show_temps: "Températures", ed_show_controls: "Commandes (pause, reprise, annulation, arrêt d'urgence, lumières)",
-    ed_show_stats: "Statistiques", ed_show_device: "Appareil (adresse IP, micrologiciel, mises à jour)", ed_theme: "Couleurs de la carte",
+    ed_show_filaments: "Filaments (ACE Pro, bobine externe)", ed_show_stats: "Statistiques", ed_show_device: "Appareil (adresse IP, micrologiciel, mises à jour)", ed_theme: "Couleurs de la carte",
     ed_low_level: "Alerte quand l'encre ou le toner descend sous", ed_show_supplies: "Encre et toner",
     ed_supplies_sort: "Ordre des cartouches", ed_show_parts: "Pièces d'usure (tambour, unité de fixation…)",
     ed_show_counters: "Compteurs de pages",
@@ -152,7 +157,7 @@ const I18N = {
     opt_auto: "Style MyElectricalData, clair ou sombre selon Home Assistant", opt_ha: "Thème Home Assistant (clair ou sombre)",
     opt_sort_color: "Par couleur (noir, cyan, magenta, jaune)", opt_sort_level: "Par niveau, de la plus vide à la plus pleine",
     card_3d_name: "Carte Imprimantes 3D",
-    card_3d_desc: "État, impression en cours, caméra, températures, commandes et statistiques des imprimantes 3D (Moonraker, OctoPrint, PrusaLink, Bambu Lab).",
+    card_3d_desc: "État, impression en cours, caméra, températures, commandes et statistiques des imprimantes 3D (Moonraker, OctoPrint, PrusaLink, Bambu Lab, Anycubic).",
     card_office_name: "Carte Imprimantes de bureau",
     card_office_desc: "État, encre ou toner, pièces d'usure et compteurs de pages des imprimantes de bureau (IPP, Brother).",
   },
@@ -164,7 +169,7 @@ const I18N = {
     n_printers: { one: "{n} printer", other: "{n} printers" }, n_printing: "{n} printing", all_idle: "idle",
     n_attention: { one: "{n} needs attention", other: "{n} need attention" }, all_good: "all good",
     none_found: "No printers found",
-    none_hint_3d: "Add the Moonraker (Klipper, via HACS), OctoPrint, PrusaLink or Bambu Lab integration, then reload the page.",
+    none_hint_3d: "Add the Moonraker (Klipper, via HACS), OctoPrint, PrusaLink, Bambu Lab or Anycubic (via HACS) integration, then reload the page.",
     none_hint_office: "Add the Internet Printing Protocol (IPP) or Brother integration, then reload the page.",
     colon: "{a}: {b}",
     job_active: "Print job", job_last: "Last print", elapsed: "Elapsed", duration: "Duration", remaining: "Remaining",
@@ -177,6 +182,9 @@ const I18N = {
     power_on: "Turn on", power_on_title: "Turn the printer on", power_off: "Turn off", power_off_title: "Turn the printer off",
     turn_on_lc: "turn on", turn_off_lc: "turn off", pause: "Pause", resume: "Resume", cancel: "Cancel", home: "Home",
     estop: "Emergency stop", light_frame: "Frame light", light_nozzle: "Nozzle light", light: "Light",
+    light_chamber: "Chamber light", light_camera: "Camera light",
+    filaments: "Filaments", slot: "Slot {n}", empty: "Empty", spool_ext: "Ext.", spool_ext_long: "External spool",
+    humidity: "Humidity", drying: "Drying", in_use: "in use",
     stats: "Statistics", jobs: "Prints", total_time: "Total time", longest: "Longest",
     device: "Device", address: "Address", open_page: "Open the printer's web page", firmware: "Firmware",
     open_to_install: "Open to install the update", update: "update", up_to_date: "up to date",
@@ -195,7 +203,7 @@ const I18N = {
     ed_camera: "Camera (empty = the printer's own)", ed_camera_mode: "Camera display",
     ed_camera_refresh: "Refresh interval in snapshot mode", ed_show_job: "Current print", ed_show_camera: "Camera",
     ed_temperature_unit: "Temperature unit", ed_show_temps: "Temperatures", ed_show_controls: "Controls (pause, resume, cancel, emergency stop, lights)",
-    ed_show_stats: "Statistics", ed_show_device: "Device (IP address, firmware, updates)", ed_theme: "Card colors",
+    ed_show_filaments: "Filaments (ACE Pro, external spool)", ed_show_stats: "Statistics", ed_show_device: "Device (IP address, firmware, updates)", ed_theme: "Card colors",
     ed_low_level: "Warn when ink or toner drops below", ed_show_supplies: "Ink and toner",
     ed_supplies_sort: "Cartridge order", ed_show_parts: "Wear parts (drum, fuser…)",
     ed_show_counters: "Page counters",
@@ -203,7 +211,7 @@ const I18N = {
     opt_auto: "MyElectricalData style, light or dark following Home Assistant", opt_ha: "Home Assistant theme (light or dark)",
     opt_sort_color: "By color (black, cyan, magenta, yellow)", opt_sort_level: "By level, emptiest first",
     card_3d_name: "3D printers card",
-    card_3d_desc: "Status, current print, camera, temperatures, controls and statistics of 3D printers (Moonraker, OctoPrint, PrusaLink, Bambu Lab).",
+    card_3d_desc: "Status, current print, camera, temperatures, controls and statistics of 3D printers (Moonraker, OctoPrint, PrusaLink, Bambu Lab, Anycubic).",
     card_office_name: "Office printers card",
     card_office_desc: "Status, ink or toner, wear parts and page counters of office printers (IPP, Brother).",
   },
@@ -215,7 +223,7 @@ const I18N = {
     n_printers: "{n} Drucker", n_printing: "{n} im Druck", all_idle: "alle bereit",
     n_attention: { one: "{n} braucht Aufmerksamkeit", other: "{n} brauchen Aufmerksamkeit" }, all_good: "alles in Ordnung",
     none_found: "Keine Drucker gefunden",
-    none_hint_3d: "Füge die Integration Moonraker (Klipper, über HACS), OctoPrint, PrusaLink oder Bambu Lab hinzu und lade die Seite neu.",
+    none_hint_3d: "Füge die Integration Moonraker (Klipper, über HACS), OctoPrint, PrusaLink, Bambu Lab oder Anycubic (über HACS) hinzu und lade die Seite neu.",
     none_hint_office: "Füge die Integration Internet Printing Protocol (IPP) oder Brother hinzu und lade die Seite neu.",
     colon: "{a}: {b}",
     job_active: "Druckauftrag", job_last: "Letzter Druck", elapsed: "Vergangen", duration: "Dauer", remaining: "Verbleibend",
@@ -228,6 +236,9 @@ const I18N = {
     power_on: "Einschalten", power_on_title: "Drucker einschalten", power_off: "Ausschalten", power_off_title: "Drucker ausschalten",
     turn_on_lc: "einschalten", turn_off_lc: "ausschalten", pause: "Pause", resume: "Fortsetzen", cancel: "Abbrechen", home: "Referenzfahrt",
     estop: "Not-Aus", light_frame: "Rahmenlicht", light_nozzle: "Düsenlicht", light: "Licht",
+    light_chamber: "Bauraumlicht", light_camera: "Kameralicht",
+    filaments: "Filamente", slot: "Slot {n}", empty: "Leer", spool_ext: "Ext.", spool_ext_long: "Externe Spule",
+    humidity: "Feuchte", drying: "Trocknung", in_use: "in Verwendung",
     stats: "Statistik", jobs: "Drucke", total_time: "Gesamtzeit", longest: "Längster Druck",
     device: "Gerät", address: "Adresse", open_page: "Weboberfläche des Druckers öffnen", firmware: "Firmware",
     open_to_install: "Öffnen, um das Update zu installieren", update: "Update", up_to_date: "aktuell",
@@ -246,7 +257,7 @@ const I18N = {
     ed_camera: "Kamera (leer = die des Druckers)", ed_camera_mode: "Kameraanzeige",
     ed_camera_refresh: "Aktualisierung im Einzelbildmodus", ed_show_job: "Aktueller Druck", ed_show_camera: "Kamera",
     ed_temperature_unit: "Temperatureinheit", ed_show_temps: "Temperaturen", ed_show_controls: "Steuerung (Pause, Fortsetzen, Abbrechen, Not-Aus, Licht)",
-    ed_show_stats: "Statistik", ed_show_device: "Gerät (IP-Adresse, Firmware, Updates)", ed_theme: "Kartenfarben",
+    ed_show_filaments: "Filamente (ACE Pro, externe Spule)", ed_show_stats: "Statistik", ed_show_device: "Gerät (IP-Adresse, Firmware, Updates)", ed_theme: "Kartenfarben",
     ed_low_level: "Warnen, wenn Tinte oder Toner unter diesen Wert fällt", ed_show_supplies: "Tinte und Toner",
     ed_supplies_sort: "Reihenfolge der Patronen", ed_show_parts: "Verschleißteile (Trommel, Fixiereinheit…)",
     ed_show_counters: "Seitenzähler",
@@ -254,7 +265,7 @@ const I18N = {
     opt_auto: "MyElectricalData-Stil, hell oder dunkel wie Home Assistant", opt_ha: "Home-Assistant-Design (hell oder dunkel)",
     opt_sort_color: "Nach Farbe (Schwarz, Cyan, Magenta, Gelb)", opt_sort_level: "Nach Füllstand, leerste zuerst",
     card_3d_name: "3D-Drucker-Karte",
-    card_3d_desc: "Status, aktueller Druck, Kamera, Temperaturen, Steuerung und Statistik von 3D-Druckern (Moonraker, OctoPrint, PrusaLink, Bambu Lab).",
+    card_3d_desc: "Status, aktueller Druck, Kamera, Temperaturen, Steuerung und Statistik von 3D-Druckern (Moonraker, OctoPrint, PrusaLink, Bambu Lab, Anycubic).",
     card_office_name: "Bürodrucker-Karte",
     card_office_desc: "Status, Tinte oder Toner, Verschleißteile und Seitenzähler von Bürodruckern (IPP, Brother).",
   },
@@ -318,7 +329,7 @@ const when = (d) => (d.toDateString() === new Date().toDateString() ? hm(d)
 
 /* --------------------------------------------------------- détection */
 
-const PLATFORMS = { moonraker: "Moonraker", octoprint: "OctoPrint", prusalink: "PrusaLink", bambu_lab: "Bambu Lab" };
+const PLATFORMS = { moonraker: "Moonraker", octoprint: "OctoPrint", prusalink: "PrusaLink", bambu_lab: "Bambu Lab", anycubic: "Anycubic" };
 /** Rôle d'une entité : fin de son nom (identique en français et en anglais pour ces intégrations). */
 const ROLES = [
   // les noms les plus précis d'abord (emergency_stop avant stop, totals_print_time avant print_time, target_bed_temperature avant bed_temperature)
@@ -368,6 +379,8 @@ const TK_ROLES = {
   bambu_lab: { chamber_temp: "chamber", target_nozzle_temp: "ext_target_s", left_target_nozzle_temp: "ext_target_s",
     right_target_nozzle_temp: "ext_target_s", gcode_file: "filename", subtask_name: "filename" },
   octoprint: { status: "state" },
+  // Anycubic local (chrisfore/anycubic_ha_local) : Kobra S1, Kobra 3, S1 Max…
+  anycubic: { status: "state", pause_reason: "message", external_spool: "spool" },
 };
 const roleOf = (id, e) => {
   const domain = id.split(".")[0], tk = e?.translation_key;
@@ -378,19 +391,32 @@ const roleOf = (id, e) => {
   }
   for (const [role, d, re] of ROLES) if (d === domain && re.test(id)) return role;
   if (domain === "camera") return /thumbnail|miniature|cover|preview|apercu/.test(id) ? "thumbnail" : "camera";
+  // aperçu de l'objet en entité image (Anycubic : object_thumbnail ; la vue de dessus est ignorée)
+  if (domain === "image") return /thumbnail|miniature|cover|preview|apercu/.test(`${tk || ""} ${id}`) ? "thumbnail" : null;
   if (domain === "switch" || domain === "light") return "output";
   if (domain === "sensor") return "other";
   return null;
 };
 /** État normalisé : printing, paused, complete, cancelled, error, idle, offline. */
 const NORM = [
-  [/^(printing|running|prepare|printing from sd|slicing|busy)$/i, "printing"], [/^(paused|pause|pausing)$/i, "paused"],
+  [/^(printing|running|prepare|printing from sd|slicing|busy|preheating|auto_leveling|vibrating|flow_calibrating|resuming|resumed)$/i, "printing"],
+  [/^(paused|pause|pausing)$/i, "paused"],
   [/^(complete|completed|finish|finished)$/i, "complete"], [/^(cancelled|canceled|cancelling)$/i, "cancelled"],
   [/^(error|failed|failure|shutdown|attention)$/i, "error"],
   [/^(standby|ready|operational|idle|startup|init|offline_ready)$/i, "idle"],
   [/^(offline|unavailable|unknown|closed|disconnected)$/i, "offline"],
 ];
-const norm = (s) => (NORM.find(([re]) => re.test(String(s ?? "").trim())) || [, "idle"])[1];
+/**
+ * États propres à une intégration, lus avant NORM. Anycubic : « busy » sans impression (séchage,
+ * chargement du filament) n'est pas une impression ; « stopped » est une impression arrêtée.
+ */
+const NORM_PLATFORM = {
+  anycubic: { busy: "idle", stopping: "cancelled", stopped: "cancelled", stoped: "cancelled" },
+};
+const norm = (s, platform) => {
+  const raw = String(s ?? "").trim();
+  return NORM_PLATFORM[platform]?.[raw.toLowerCase()] || (NORM.find(([re]) => re.test(raw)) || [, "idle"])[1];
+};
 /** État normalisé → [clé du libellé (I18N), icône, couleur]. */
 const STATE = {
   printing: ["st_printing", "mdi:printer-3d-nozzle", "print"], paused: ["st_paused", "mdi:pause-circle-outline", "warn"],
@@ -406,7 +432,7 @@ const DEFAULTS = {
   icon: "mdi:printer-3d",
   icon_color: "",
   temperature_unit: "auto", // auto : l'unité de Home Assistant ; celsius ou fahrenheit pour l'imposer
-  show_job: true, show_camera: true, show_temps: true, show_controls: true, show_stats: true, show_device: true,
+  show_job: true, show_camera: true, show_temps: true, show_filaments: true, show_controls: true, show_stats: true, show_device: true,
   camera_mode: "live", // live : vidéo en continu ; snapshot : une image toutes les camera_refresh secondes
   camera_refresh: 5, // secondes
   theme: "v2",
@@ -588,6 +614,13 @@ class PrintersCard extends HTMLElement {
     return v * ({ s: 1, sec: 1, min: 60, h: 3600, d: 86400 }[u] || 1);
   }
 
+  /** Filament d'un capteur : en mètres (m, mm) ou en grammes (Anycubic) → { v, u }. */
+  _fil(id) {
+    const v = this._num(id), u = String(this._st(id)?.attributes?.unit_of_measurement || "m").toLowerCase();
+    if (v === null) return { v: null, u: null };
+    return u === "g" ? { v, u: "g" } : u === "kg" ? { v: v * 1000, u: "g" } : u === "mm" ? { v: v / 1000, u: "m" } : { v, u: "m" };
+  }
+
   /** Dernière impression d'une imprimante (mémoire, puis stockage du navigateur). */
   _lastJob(id) {
     this._last ||= {};
@@ -604,7 +637,7 @@ class PrintersCard extends HTMLElement {
     const same = prev && prev.file === j.file && !prev.result;
     const most = (k) => (same ? Math.max(Number(prev[k]) || 0, Number(j[k]) || 0) || null : j[k] ?? null);
     const next = { file: j.file, pct: j.pct ?? (same ? prev.pct : null), elapsed: most("elapsed"), layer: most("layer"),
-      layers: j.layers ?? (same ? prev.layers : null), filament: most("filament"),
+      layers: j.layers ?? (same ? prev.layers : null), filament: most("filament"), filUnit: j.filUnit ?? (same ? prev.filUnit : null) ?? null,
       result: j.result || null, ended: j.ended || null, thumbData: prev?.file === j.file ? prev.thumbData : null };
     if (prev && JSON.stringify({ ...prev, pct: Math.round(prev.pct || 0), elapsed: Math.round((prev.elapsed || 0) / 60) })
       === JSON.stringify({ ...next, pct: Math.round(next.pct || 0), elapsed: Math.round((next.elapsed || 0) / 60) })) return;
@@ -645,7 +678,7 @@ class PrintersCard extends HTMLElement {
         let begin = endedAt - 2 * 86400e3;
         for (const pt of series[r.state] || []) {
           const t = Date.parse(pt.last_changed);
-          if (norm(pt.state) === "printing" && t < endedAt) begin = Math.max(begin, t);
+          if (norm(pt.state, p.platform) === "printing" && t < endedAt) begin = Math.max(begin, t);
         }
         const unit = { s: 1, sec: 1, min: 60, h: 3600, d: 86400 }[String(this._st(r.elapsed)?.attributes?.unit_of_measurement || "s").toLowerCase()] || 1;
         // durées en secondes : nombre dans l'unité du capteur, ou texte « 1h 2m 3s »
@@ -658,7 +691,8 @@ class PrintersCard extends HTMLElement {
           }
           return m;
         };
-        this._histC[key] = { elapsed: most(r.elapsed, unit, true), filament: most(r.filament), layer: most(r.layer) };
+        const fu = String(this._st(r.filament)?.attributes?.unit_of_measurement || "").toLowerCase();
+        this._histC[key] = { elapsed: most(r.elapsed, unit, true), filament: most(r.filament, { mm: 0.001, kg: 1000 }[fu] || 1), layer: most(r.layer) };
         this._sig = null;
         this._render();
       })
@@ -675,10 +709,17 @@ class PrintersCard extends HTMLElement {
     for (const [id, e] of Object.entries(hass.entities || {})) {
       // une imprimante éteinte reste affichée (hors ligne), même si l'intégration n'a pas pu démarrer
       if (!PLATFORMS[e.platform] || e.hidden) continue;
+      // sous-appareil rattaché à l'imprimante (ACE Pro d'Anycubic, AMS de Bambu Lab) : ses entités
+      // vont avec l'imprimante (section Filaments), sans en faire une imprimante de plus
+      const parent = devs[e.device_id]?.via_device_id;
+      if (parent && (devs[parent]?.identifiers || []).some((x) => PLATFORMS[x?.[0]])) {
+        (byDev[parent] ||= { id: parent, platform: e.platform, roles: {}, outputs: [], others: [], cameras: [], subs: [] }).subs.push(id);
+        continue;
+      }
       const role = roleOf(id, e);
       if (!role) continue;
       const key = e.device_id || `${e.platform}:${e.config_entry_id || "x"}`;
-      const d = (byDev[key] ||= { id: key, platform: e.platform, roles: {}, outputs: [], others: [], cameras: [] });
+      const d = (byDev[key] ||= { id: key, platform: e.platform, roles: {}, outputs: [], others: [], cameras: [], subs: [] });
       if (role === "output") d.outputs.push(id);
       else if (role === "other") d.others.push(id);
       else if (role === "camera") d.cameras.push(id);
@@ -688,7 +729,7 @@ class PrintersCard extends HTMLElement {
     // disparaissent, mais l'appareil reste enregistré ; on l'affiche alors éteinte
     for (const dev of Object.values(devs)) {
       const plat = (dev.identifiers || []).map((x) => x?.[0]).find((x) => PLATFORMS[x]);
-      if (plat && !byDev[dev.id] && !dev.via_device_id) byDev[dev.id] = { id: dev.id, platform: plat, roles: {}, outputs: [], others: [], cameras: [], noEntities: true };
+      if (plat && !byDev[dev.id] && !dev.via_device_id) byDev[dev.id] = { id: dev.id, platform: plat, roles: {}, outputs: [], others: [], cameras: [], subs: [], noEntities: true };
     }
     const all = Object.values(byDev);
     for (const d of all) {
@@ -704,7 +745,7 @@ class PrintersCard extends HTMLElement {
     for (const d of all) (groups[d.name.toLowerCase()] ||= []).push(d);
     let list = Object.values(groups).map((g) => {
       const alive = g.filter((d) => this._txt(d.roles.state || d.roles.pstate) !== null);
-      const pick = alive.find((d) => norm(this._txt(d.roles.state)) === "printing") || alive.find((d) => /ethernet|lan|filaire/i.test(d.devName)) || alive[0]
+      const pick = alive.find((d) => norm(this._txt(d.roles.state), d.platform) === "printing") || alive.find((d) => /ethernet|lan|filaire/i.test(d.devName)) || alive[0]
         || g.find((d) => /ethernet|lan|filaire/i.test(d.devName)) || g[0];
       return { ...pick, links: g.map((d) => d.id) };
     });
@@ -737,12 +778,64 @@ class PrintersCard extends HTMLElement {
     }) || null;
   }
 
+  /**
+   * Section Filaments : emplacements de chaque ACE (matière, couleur, reste, emplacement utilisé),
+   * humidité, température et séchage de la boîte, et bobine externe (Anycubic).
+   */
+  _filaments(p) {
+    const reg = this._hass.entities || {}, devs = this._hass.devices || {};
+    const boxes = {};
+    for (const id of p.subs || []) {
+      const e = reg[id] || {}, tk = e.translation_key;
+      const b = (boxes[e.device_id] ||= { dev: e.device_id, slots: [] });
+      if (tk === "ace_slot") b.slots.push(id);
+      else if (tk === "ace_loaded_slot") b.loaded = id;
+      else if (tk === "ace_humidity") b.hum = id;
+      else if (tk === "ace_box_temperature") b.temp = id;
+      else if (tk === "ace_drying_remaining") b.dry = id;
+    }
+    const tile = (id, n, label, active) => {
+      const s = this._st(id);
+      if (!s || s.state === "unavailable") return "";
+      const a = s.attributes || {}, mat = this._txt(id);
+      const empty = !mat || /^empty$/i.test(mat);
+      const col = /^#[0-9a-f]{6}/i.test(a.color || "") ? a.color.slice(0, 7) : null;
+      const rem = a.remaining === null || a.remaining === undefined || a.remaining === "" ? NaN : Number(a.remaining);
+      const title = [label, empty ? t("empty") : mat, active ? t("in_use") : ""].filter(Boolean).join(" · ");
+      return `<div class="pc-slot ${active ? "on" : ""} ${empty ? "empty" : ""}" data-entity="${esc(id)}" title="${esc(title)}">
+        <i class="pc-sw" style="${!empty && col ? `background:${col}` : ""}"></i><span class="pc-sn">${esc(n)}</span>
+        <b>${esc(empty ? t("empty") : mat)}</b>${!empty && Number.isFinite(rem) && rem >= 0 ? `<small>${fmt(rem)} %</small>` : ""}</div>`;
+    };
+    const parts = [];
+    for (const b of Object.values(boxes)) {
+      if (!b.slots.length) continue;
+      const num = (id, i) => Number((/(\d+)$/.exec(id) || [])[1]) || i + 1;
+      const slots = b.slots.map((id, i) => [id, num(id, i)]).sort((x, y) => x[1] - y[1]);
+      const used = this._num(b.loaded);
+      const tiles = slots.map(([id, n]) => tile(id, String(n), t("slot", { n }), used === n)).filter(Boolean);
+      if (!tiles.length) continue;
+      const dev = devs[b.dev] || {}, pills = [];
+      const hum = this._num(b.hum), tc = temperatureC(this._st(b.temp)), dry = this._secs(b.dry);
+      if (hum !== null) pills.push(`<span class="pc-x" data-entity="${esc(b.hum)}"><ha-icon icon="mdi:water-percent"></ha-icon>${t("humidity")} <b>${fmt(hum)} %</b></span>`);
+      if (tc !== null) {
+        const f = this._config.temperature_unit === "fahrenheit" || (this._config.temperature_unit !== "celsius" && this._hass.config?.unit_system?.temperature === "°F");
+        pills.push(`<span class="pc-x" data-entity="${esc(b.temp)}"><ha-icon icon="mdi:thermometer"></ha-icon><b>${fmt(displayTemperature(tc, f ? "fahrenheit" : "celsius"))} ${f ? "°F" : "°C"}</b></span>`);
+      }
+      if (dry) pills.push(`<span class="pc-x po-dry" data-entity="${esc(b.dry)}"><ha-icon icon="mdi:heat-wave"></ha-icon>${t("drying")} <b>${dur(dry)}</b></span>`);
+      parts.push(`<div class="pc-ace"><div class="pc-acehd"><b>${esc(dev.name_by_user || dev.name || "ACE")}</b>${pills.join("")}</div>
+        <div class="pc-slots">${tiles.join("")}</div></div>`);
+    }
+    const spool = p.roles.spool ? tile(p.roles.spool, t("spool_ext"), t("spool_ext_long"), false) : "";
+    if (spool) parts.push(`<div class="pc-ace"><div class="pc-slots">${spool}</div></div>`);
+    return parts.length ? `<div class="pc-sec"><div class="pc-h"><ha-icon icon="mdi:palette-swatch-outline"></ha-icon>${t("filaments")}</div>${parts.join("")}</div>` : "";
+  }
+
   _status(p) {
     const st = this._txt(p.roles.state), ps = this._txt(p.roles.pstate);
     if (st === null && ps === null) return "offline";
-    if (ps && norm(ps) === "error") return "error";
-    if (ps && norm(ps) === "offline") return "offline";
-    return norm(st ?? ps);
+    if (ps && norm(ps, p.platform) === "error") return "error";
+    if (ps && norm(ps, p.platform) === "offline") return "offline";
+    return norm(st ?? ps, p.platform);
   }
 
   _render() {
@@ -753,8 +846,8 @@ class PrintersCard extends HTMLElement {
     // onglet choisi, sinon la première imprimante en cours d'impression
     const p = list.find((x) => x.id === this._tab || x.links?.includes(this._tab))
       || list.find((x) => ["printing", "paused", "error"].includes(this._status(x))) || list[0];
-    const ids = list.flatMap((x) => [...Object.values(x.roles), ...x.outputs, ...x.others, this._power(x)].filter(Boolean));
-    const sig = `${LOCALE}|${c.theme}|${this._hass.themes?.darkMode}|${p?.id}|${this._armed}|${Math.floor(Date.now() / 30000)}|` + ids.map((id) => `${this._st(id)?.state ?? "-"}:${this._st(id)?.attributes?.unit_of_measurement ?? ""}`).join("|");
+    const ids = list.flatMap((x) => [...Object.values(x.roles), ...x.outputs, ...x.others, ...(x.subs || []), this._power(x)].filter(Boolean));
+    const sig = `${LOCALE}|${c.theme}|${this._hass.themes?.darkMode}|${p?.id}|${this._armed}|${Math.floor(Date.now() / 30000)}|` + ids.map((id) => { const s = this._st(id), a = s?.attributes || {}; return `${s?.state ?? "-"}:${a.unit_of_measurement ?? ""}:${a.color ?? ""}:${a.remaining ?? ""}`; }).join("|");
     if (sig === this._sig) return;
     this._sig = sig;
 
@@ -801,7 +894,7 @@ class PrintersCard extends HTMLElement {
         const left = this._secs(r.left);
         if (!eta && left && status === "printing") eta = new Date(Date.now() + left * 1000);
         j = { file, pct: this._num(r.progress), elapsed: this._secs(r.elapsed), left, eta, layer: this._num(r.layer), layers: this._num(r.layers),
-          filament: this._num(r.filament), speed: this._num(r.speed), thumb: this._st(r.thumbnail)?.attributes?.entity_picture, cls: stCls };
+          filament: this._fil(r.filament).v, filUnit: this._fil(r.filament).u, speed: this._num(r.speed), thumb: this._st(r.thumbnail)?.attributes?.entity_picture, cls: stCls };
         if (active) this._keep(p.id, j);
       }
       const done = ["complete", "cancelled", "error"].includes(status);
@@ -819,7 +912,7 @@ class PrintersCard extends HTMLElement {
         const h = done && Number.isFinite(endedAt) ? this._hist(p, endedAt) : null;
         const val = (k) => [l[k], h?.[k], j?.[k]].find((v) => v !== null && v !== undefined && v !== 0) ?? null;
         const result = l.result || (done ? status : null);
-        j = { ...l, file: l.file || j?.file, elapsed: val("elapsed"), layer: val("layer"), layers: val("layers"), filament: val("filament"),
+        j = { ...l, file: l.file || j?.file, elapsed: val("elapsed"), layer: val("layer"), layers: val("layers"), filament: val("filament"), filUnit: l.filUnit || j?.filUnit || this._fil(r.filament).u,
           thumb: j?.thumb || l.thumbData || null, result, ended: l.ended || (Number.isFinite(endedAt) ? endedAt : null),
           pct: result === "complete" ? 100 : val("pct"), cls: { complete: "ok", cancelled: "warn", error: "bad" }[result] || "ok" };
         // impression réussie : dernière couche atteinte (le G-code de fin remonte la buse et fait monter la couche)
@@ -838,7 +931,7 @@ class PrintersCard extends HTMLElement {
                 ${active ? kv(t("remaining"), j.left ? dur(j.left) : null) : ""}
                 ${active ? kv(t("eta"), j.eta ? when(j.eta) : null) : kv(t({ cancelled: "res_cancelled", error: "res_error" }[j.result] || "res_complete"), j.ended ? when(new Date(j.ended)) : null)}
                 ${kv(t("layer"), j.layer !== null && j.layer !== undefined && j.layers ? `${fmt(Math.min(j.layer, j.layers))} / ${fmt(j.layers)}` : null)}
-                ${kv(t("filament"), j.filament ? `${fmt(j.filament, 1)} m` : null)}
+                ${kv(t("filament"), j.filament ? `${fmt(j.filament, 1)} ${j.filUnit || "m"}` : null)}
                 ${active ? kv(t("speed"), j.speed ? `${fmt(j.speed)} mm/s` : null) : ""}
               </div>
             </div>
@@ -915,7 +1008,8 @@ class PrintersCard extends HTMLElement {
         const s = this._st(id);
         if (!s) return "";
         const raw = (s.attributes?.friendly_name || id).replace(new RegExp(`^${p.devName}\\s*`, "i"), "").replace(/^output[_ ]pin[_ ]/i, "");
-        const label = /frame/i.test(raw) ? t("light_frame") : /part|nozzle|tool/i.test(raw) ? t("light_nozzle") : /light|led|lumi/i.test(raw) ? t("light") : raw.replace(/_/g, " ");
+        const label = /frame/i.test(raw) ? t("light_frame") : /chamber|caisson|enceinte|bauraum/i.test(raw) ? t("light_chamber")
+          : /camera|caméra|kamera/i.test(raw) ? t("light_camera") : /part|nozzle|tool/i.test(raw) ? t("light_nozzle") : /light|led|lumi/i.test(raw) ? t("light") : raw.replace(/_/g, " ");
         return `<button class="pc-btn tog ${s.state === "on" ? "on" : ""}" data-toggle="${esc(id)}" title="${esc(t("colon", { a: label, b: t(s.state === "on" ? "turn_off_lc" : "turn_on_lc") }))}"><ha-icon icon="${s.state === "on" ? "mdi:lightbulb-on" : "mdi:lightbulb-outline"}"></ha-icon><span>${esc(label)}</span></button>`;
       }).filter(Boolean);
       const ctlHtml = ctl.length || outs.length ? `<div class="pc-sec"><div class="pc-h"><ha-icon icon="mdi:gesture-tap-button"></ha-icon>${t("controls")}</div>${ctl.length ? `<div class="pc-btns">${ctl.join("")}</div>` : ""}${outs.length ? `<div class="pc-btns pc-outs">${outs.join("")}</div>` : ""}</div>` : "";
@@ -932,7 +1026,8 @@ class PrintersCard extends HTMLElement {
       const statsHtml = stats.length ? `<div class="pc-sec"><div class="pc-h"><ha-icon icon="mdi:chart-box-outline"></ha-icon>${t("stats")}</div><div class="pc-ss">${stats.join("")}</div></div>` : "";
 
       const devHtml = c.show_device !== false ? deviceBlock(this._hass, p.links || [p.id]) : "";
-      body = tabs + `<div class="pc-sec">${state}</div>` + job + cam + tempsHtml + ctlHtml + statsHtml + devHtml;
+      const filHtml = c.show_filaments !== false ? this._filaments(p) : "";
+      body = tabs + `<div class="pc-sec">${state}</div>` + job + cam + tempsHtml + filHtml + ctlHtml + statsHtml + devHtml;
     }
 
     const alert = statuses.includes("error");
@@ -1060,6 +1155,19 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .pc-btn.tog.on { color: var(--pc-light); border-color: color-mix(in srgb, var(--pc-light) 45%, transparent); background: color-mix(in srgb, var(--pc-light) 10%, var(--med-surface)); }
 .pc-btn.armed { color: var(--pc-warn); border-color: var(--pc-warn); background: color-mix(in srgb, var(--pc-warn) 18%, transparent); animation: pc-pulse 1s ease-in-out infinite; }
 @keyframes pc-pulse { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-warn) 30%, transparent); } }
+.pc-ace + .pc-ace { margin-top: 8px; }
+.pc-acehd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 2px 6px; font-size: .8rem; }
+.pc-acehd > b { margin-right: 4px; }
+.pc-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 6px; }
+.pc-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--med-line);
+  background: var(--med-surface); cursor: pointer; text-align: center; }
+.pc-slot.on { border-color: var(--med-accent, var(--med-blue)); box-shadow: inset 0 -2px 0 var(--med-accent, var(--med-blue)); }
+.pc-slot.empty { opacity: .55; }
+.pc-sw { width: 26px; height: 26px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--med-line);
+  background: repeating-linear-gradient(45deg, transparent 0 4px, var(--med-line) 4px 6px); }
+.pc-slot b { max-width: 100%; font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-slot small, .pc-sn { font-size: .7rem; color: var(--med-muted); }
+.pc-x.po-dry { color: var(--pc-hot); border-color: color-mix(in srgb, var(--pc-hot) 45%, transparent); }
 .pc-ss { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
 .pc-s { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--med-line); cursor: pointer; text-align: center; }
 .pc-s ha-icon { --mdc-icon-size: 18px; color: var(--med-accent, var(--med-blue)); } .pc-s b { font-size: .95rem; } .pc-s span { font-size: .72rem; color: var(--med-muted); }
@@ -1109,7 +1217,7 @@ const SCHEMA = () => [
   { name: "title", selector: { text: {} } },
   { name: "icon", selector: { icon: {} } },
   { name: "icon_color", selector: { text: {} } },
-  { name: "printers", selector: { device: { multiple: true, filter: [{ integration: "moonraker" }, { integration: "octoprint" }, { integration: "prusalink" }, { integration: "bambu_lab" }] } } },
+  { name: "printers", selector: { device: { multiple: true, filter: [{ integration: "moonraker" }, { integration: "octoprint" }, { integration: "prusalink" }, { integration: "bambu_lab" }, { integration: "anycubic" }] } } },
   { name: "camera", selector: { entity: { domain: "camera" } } },
   { name: "camera_mode", selector: { select: { mode: "dropdown", options: [
     { value: "live", label: t("opt_live") },
@@ -1122,6 +1230,7 @@ const SCHEMA = () => [
     { value: "celsius", label: "Celsius (°C)" },
     { value: "fahrenheit", label: "Fahrenheit (°F)" }] } } },
   { name: "show_temps", selector: { boolean: {} } },
+  { name: "show_filaments", selector: { boolean: {} } },
   { name: "show_controls", selector: { boolean: {} } },
   { name: "show_stats", selector: { boolean: {} } },
   { name: "show_device", selector: { boolean: {} } },
