@@ -15,7 +15,7 @@
  */
 
 (() => {
-const CARD_VERSION = "0.8.0";
+const CARD_VERSION = "0.8.1";
 
 /** Patch the existing tree so sensor updates do not discard WebView scroll anchors,
  * focused controls, or the live camera. No scrolling or focus restoration is needed. */
@@ -1287,6 +1287,9 @@ const OFFICE_RE = [
 ];
 /** Consommables (encre, toner) et pièces d'usure (tambour, unité de fixation…). */
 const SUPPLY_RE = /(toner|ink|encre|cartridge|cartouche|marker)/;
+// Dans un identifiant d'entité, le mot doit commencer un segment : « sensor.hp_black_ink », mais pas « sensor.linky_… »
+// (« l-ink-y ») ni d'autres mots qui contiennent ces lettres.
+const SUPPLY_NOM_RE = /(?:^|_)(toner|ink|encre|cartridge|cartouche|marker)/;
 const PART_RE = /(drum|tambour|fuser|fixation|belt|courroie|laser|pf_kit|kit|maintenance|waste|recup|clean)/;
 const officeRole = (id, e) => {
   const domain = id.split(".")[0];
@@ -1298,7 +1301,7 @@ const officeRole = (id, e) => {
   const name = id.split(".")[1];
   if (PART_RE.test(name) && /(remaining|life|restant|duree|vie|%)/.test(name)) return /pages/.test(name) ? null : "part";
   for (const [role, re] of OFFICE_RE) if (re.test(id)) return role;
-  if (SUPPLY_RE.test(name)) return "supply";
+  if (SUPPLY_NOM_RE.test(name)) return "supply";
   return null;
 };
 /** Couleur et libellé d'un consommable d'après son nom. */
